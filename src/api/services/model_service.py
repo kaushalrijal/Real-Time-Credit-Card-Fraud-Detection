@@ -2,11 +2,15 @@
 from functools import lru_cache
 from pathlib import Path
 import joblib
-import numpy as np
+import pandas as pd
+from feature_engineering import Feature_Engineering
+from src.api.services.shap_service import shap_explain
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR.parent / "models" / "dummy_iris_classifier.pkl"
-TARGET_NAMES = ['setosa', 'versicolor', 'virginica']
+MODEL_PATH = BASE_DIR.parent / "models" / "fraud_model_SMOTE.joblib"
+FE_MODEL_PATH = BASE_DIR.parent / "models" / "feature_engineering.pkl"
+
+# TARGET_NAMES = ['setosa', 'versicolor', 'virginica']
 
 @lru_cache
 def load_model():
@@ -15,12 +19,24 @@ def load_model():
     else:
         return None
 
+@lru_cache
+def load_fe_model():
+    if FE_MODEL_PATH.exists:
+        return joblib.load(FE_MODEL_PATH)
+    else:
+        return None
+
 def predict_model(payload):
+    fe = load_fe_model()
     model = load_model()
-    if model:
-        sample = np.array([[payload["sepal_length"], payload["sepal_width"], payload["petal_length"], payload["petal_width"]]])
-        prediction = TARGET_NAMES[model.predict(sample)[0]]
-        confidence = max(model.predict_proba(sample)[0])
-        return {"prediction" : prediction, "confidence_score" : confidence}
+
+    if model and fe:
+        sample = pd.DataFrame([payload])
+        # print(sample)
+        sample_1, _ = fe.transform(sample)
+        result = model.predict(sample_1)[0]
+        shap_values = shap_explain(sample_1)
+        # confidence = model.predict_proba(sample)[0]
+        return {"prediction" : result, "shap_values":shap_values}
     else:
         return None
