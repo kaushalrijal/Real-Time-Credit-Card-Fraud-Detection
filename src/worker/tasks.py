@@ -1,16 +1,29 @@
 from typing import Dict, Any
+from src.worker.llm import llm_explain
+from src.worker.email import send_email  # new
 
 def process_fraud_alert(transaction: Dict[str, Any], score: float, shap_values: Dict[str, float]) -> Dict[str, Any]:
-    """
-    Background task to process a fraud alert.
-    - Later: use LLM to explain SHAP and send email.
-    """
-    # Minimal behavior for now: return a compact summary so we can validate the worker path.
-    # Replace with LLM + email in the next step.
-    top_features = sorted(shap_values.items(), key=lambda kv: abs(kv[1]), reverse=True)[:10]
+    explanation = llm_explain(
+        prediction=float(score),
+        shap_values=shap_values if isinstance(shap_values, dict) else {},
+        raw_values=transaction,
+        top_k=5,
+        model_desc="credit card fraud classifier"
+    )
+
+    # Developer visibility
+    print("LLM explanation:\n", explanation.get("text"))
+
+    # Attempt email (no-op if disabled)
+    subject = f"[ALERT] Fraudulent transaction (score={float(score):.3f})"
+    content = explanation.get("text") or str(explanation)
+    recipient = transaction.get("email")  # falls back inside send_email
+    email_result = send_email(subject, content, recipient)
+
     return {
         "ok": True,
         "score": float(score),
-        "top_features": top_features,
         "txn_id": transaction.get("TransactionID"),
+        "explanation": explanation,
+        "email": email_result,
     }

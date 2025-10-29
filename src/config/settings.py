@@ -17,6 +17,11 @@ _DEFAULT_ENV_FILES = (
 class RedisConfig(BaseModel):
     url: str = Field(default="redis://localhost:6379")
 
+class LlmConfig(BaseModel):
+    api_key: SecretStr | None = None
+    model: str = "gpt-4o-mini"
+    base_url: str | None = None  # optional (e.g., Groq-compatible)
+
 def _env_files() -> tuple[str, ...]:
     """Return env files that should be loaded, keeping declared precedence."""
     existing = tuple(str(path) for path in _DEFAULT_ENV_FILES if path.exists())
@@ -73,7 +78,7 @@ class Settings(BaseSettings):
     )
 
     redis: RedisConfig = RedisConfig()
-
+    llm: LlmConfig = LlmConfig()
 
 @lru_cache
 def get_settings() -> Settings:

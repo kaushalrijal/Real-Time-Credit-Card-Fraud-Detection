@@ -1,121 +1,207 @@
-# Realtime Credit Card Fraud Detection
+## Realtime Credit Card Fraud Detection
 
-A real-time credit card fraud detection system that blocks suspicious transactions instantly. Built with an adaptive MLOps framework to handle class imbalance, concept drift, and evolving fraud patterns for scalable, reliable protection.
+Adaptive, real-time credit card fraud detection with a FastAPI service, a Redis-backed background worker, SHAP-based explanations, and optional LLM-driven analyst summaries. The API returns a decision immediately; if a transaction is flagged as fraud, it is enqueued for background processing (LLM explanation and, optionally, email notification).
 
-# Project Organization
+## Project Organization
 
 ```
 realtime_credit_card_fraud_detection/
-├── LICENSE     
-├── README.md                  
-├── Makefile                     # Makefile with commands like `make data` or `make train`                   
-├── configs                      # Config files (models and training hyperparameters)
-│   └── model1.yaml              
-│
-├── data                         
-│   ├── external                 # Data from third party sources.
-│   ├── interim                  # Intermediate data that has been transformed.
-│   ├── processed                # The final, canonical data sets for modeling.
-│   └── raw                      # The original, immutable data dump.
-│
-├── docs                         # Project documentation.
-│
-├── models                       # Trained and serialized models.
-│
-├── notebooks                    # Jupyter notebooks.
-│
-├── references                   # Data dictionaries, manuals, and all other explanatory materials.
-│
-├── reports                      # Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures                  # Generated graphics and figures to be used in reporting.
-│
-├── requirements.txt             # The requirements file for reproducing the analysis environment.
-└── src                          # Source code for use in this project.
-    ├── __init__.py              # Makes src a Python module.
-    |
-    ├── config                   # App configuration
-    │   └──settings.py  
-    │
-    ├── data                     # Data engineering scripts.
-    │   ├── build_features.py    
-    │   ├── cleaning.py          
-    │   ├── ingestion.py         
-    │   ├── labeling.py          
-    │   ├── splitting.py         
-    │   └── validation.py        
-    │
-    ├── models                   # ML model engineering (a folder for each model).
-    │   └── model1      
-    │       ├── dataloader.py    
-    │       ├── hyperparameters_tuning.py 
-    │       ├── model.py         
-    │       ├── predict.py       
-    │       ├── preprocessing.py 
-    │       └── train.py         
-    │
-    └── visualization        # Scripts to create exploratory and results oriented visualizations.
-        ├── evaluation.py        
-        └── exploration.py       
+├── LICENSE
+├── README.md
+├── Makefile
+├── configs/
+│   └── model1.yaml
+├── models/
+│   ├── feature_engineering.pkl
+│   └── fraud_model_SMOTE.joblib
+├── notebooks/
+├── requirements.txt
+└── src/
+    ├── api/
+    │   ├── main.py
+    │   ├── routes/
+    │   │   ├── health_router.py
+    │   │   └── predict_router.py
+    │   └── services/
+    │       ├── model_service.py
+    │       ├── shap_service.py
+    │       └── notification_service.py
+    ├── config/
+    │   └── settings.py
+    ├── worker/
+    │   ├── queue.py
+    │   ├── worker.py
+    │   ├── tasks.py
+    │   ├── llm.py
+    │   └── email.py (optional)
+    └── models/ ... (training code)
 ```
 
 ---
 
-<p><small>Project based on the <a target="_blank" href="https://github.com/Chim-SO/cookiecutter-mlops/">cookiecutter MLOps project template</a>
-that is originally based on <a target="_blank" href="https://drivendata.github.io/cookiecutter-data-science/">cookiecutter data science project template</a>. 
-#cookiecuttermlops #cookiecutterdatascience</small></p>
+## Requirements
 
----
+- Python 3.10+ (3.13 works)
+- pip
+- Redis Server (for background jobs)
 
-## How to set up
+## Quickstart
 
-#### Prerequisites
-- [Python 3.x](https://www.python.org/downloads/) installed  
-- [pip](https://pip.pypa.io/en/stable/) installed (comes with Python 3.4+)  
-
-#### Clone the repository
+### 1) Clone and set up Python
 
 ```bash
 git clone https://github.com/fuseai-fellowship/Real-Time-Credit-Card-Fraud-Detection.git
 cd Real-Time-Credit-Card-Fraud-Detection
-```
 
-#### Create a Virtual Environment
+python -m venv env
+# macOS/Linux
+source env/bin/activate
+# Windows PowerShell
+env\Scripts\Activate.ps1
 
-```bash
-python -m venv .venv
-```
-
-#### Activate the Virtual Environment
-
-```bash
-# Windows
-.\venv\Scripts\Activate
-
-# macOS
-source venv/bin/activate
-```
-
-#### Install Dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
----
+### 2) Start Redis
 
-## Configuration & Secrets
+- macOS (Homebrew):
+  ```bash
+  brew install redis
+  brew services start redis
+  redis-cli ping # expect PONG
+  ```
 
-This project now centralises runtime configuration in `src/config/settings.py` using [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/).
+- Docker (any OS):
+  ```bash
+  docker run --name redis -p 6379:6379 -d redis:7-alpine
+  ```
 
-1. Copy `.env.example` to `.env` and fill in the placeholders.
-2. Set any secrets in environment variables for deployment
-3. Access configuration anywhere in the codebase with:
+- Windows (without Docker):
+  - Use WSL + Ubuntu and follow Linux instructions, or install Redis for Windows port.
 
-```python
-from src.config import settings
+If you run Redis on a different host/port, set `REDIS__URL` accordingly, e.g. `redis://localhost:6379/0`.
 
-print(settings.app.environment)
-print(settings.database.url)
+### 3) Run the background worker
+
+RQ forks by default. On macOS, if you see a fork-safety crash, either export the env var or use a simple (non-forking) worker as shown.
+
+```bash
+# Option A: Default worker
+python -m src.worker.worker
+
+# Option B (macOS dev): avoid forking
+# Edit src/worker/worker.py to use SimpleWorker or run with:
+# OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES python -m src.worker.worker
 ```
 
-Environment variable names map to nested fields using `__` as a separator. For example, `DATABASE__URL` populates `settings.database.url` and `APP__LOG_LEVEL` sets `settings.app.log_level`.
+### 4) Run the API
+
+```bash
+uvicorn src.api.main:app --reload --port 8000
+```
+
+Open `http://localhost:8000/docs` for Swagger UI.
+
+### 5) Test prediction and background enqueue
+
+POST to `/api/v1/predict` with a transaction payload (IEEE-CIS-like schema). The API returns e.g.:
+
+```json
+{
+  "prediction_score": 0.82,
+  "isFraud": 1,
+  "shap_values": { "TransactionAmt": 0.12, "C13": -0.3, "...": 0.01 },
+  "alert_job_id": "<rq-job-id>"
+}
+```
+
+If `isFraud == 1`, the worker will generate an LLM explanation in the background. By default, it prints to the worker console and includes the explanation in the job result.
+
+---
+
+## Configuration
+
+Runtime configuration is centralized in `src/config/settings.py` using pydantic-settings. Environment variables use double-underscore nesting, e.g. `REDIS__URL`.
+
+Common settings:
+- `APP__ENVIRONMENT` (default: local)
+- `REDIS__URL` (default: `redis://localhost:6379`)
+
+LLM (optional, for explanations in the worker):
+- `LLM__API_KEY` – your provider key
+- `LLM__MODEL` – e.g. `gpt-4o-mini` or a Groq-compatible model
+- `LLM__BASE_URL` – optional base URL if using an OpenAI-compatible endpoint
+
+Email (optional, when you enable email sending):
+- `EMAIL__SMTP_HOST`, `EMAIL__SMTP_PORT`
+- `EMAIL__USERNAME`, `EMAIL__PASSWORD`
+- `EMAIL__FROM_ADDRESS`, `EMAIL__TO_ADDRESS`
+
+You can also hardcode temporary values inside `src/worker/llm.py` and `src/worker/email.py` while developing, then migrate to settings.
+
+---
+
+## Background processing flow
+
+- API route `POST /api/v1/predict` computes a score and SHAP values.
+- If `isFraud == 1`, it enqueues a job to the `fraud-alerts` queue:
+  - Worker runs `process_fraud_alert(transaction, score, shap_values)`
+  - Worker generates an LLM explanation (`src/worker/llm.py`)
+  - Optionally sends an email (`src/worker/email.py`) when enabled
+
+To view results during development:
+- Watch the worker terminal for prints (the explanation text is printed).
+- Or fetch job results by ID using RQ utilities or `rq-dashboard`.
+
+---
+
+## LLM integration (developer-ready)
+
+The worker builds a concise, feature-attribution-driven prompt from SHAP values and transaction context. It calls an OpenAI-compatible API client and returns a structured object: `{ text, parsed, raw }`.
+
+Enable by setting `LLM__API_KEY` (or temporarily hardcoding in `src/worker/llm.py`).
+
+---
+
+## Email integration (optional, gated)
+
+Email sending lives in `src/worker/email.py` and is disabled by default via `ENABLE_EMAIL = False`. When SMTP settings are available, set credentials and flip the flag to `True` to start sending emails from the worker.
+
+Common SMTP hosts/ports:
+- Gmail: `smtp.gmail.com:587` (STARTTLS) or `:465` (SSL)
+- Outlook/Office365: `smtp.office365.com:587`
+- SendGrid: `smtp.sendgrid.net:587`
+- AWS SES: `email-smtp.<region>.amazonaws.com:587`
+
+---
+
+## Troubleshooting
+
+- API returns 200 with null body:
+  - Ensure the route returns `JSONResponse(..., content=result)` in the success path.
+
+- Redis connection refused:
+  - Start Redis (brew, Docker) and verify `redis-cli ping` returns `PONG`.
+  - Ensure `REDIS__URL` matches your Redis instance.
+
+- macOS worker crash (fork safety):
+  - Run with `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` or switch to a `SimpleWorker` in `src/worker/worker.py`.
+
+- No background job enqueued:
+  - Only fraud (`isFraud == 1`) enqueues by default. For testing, temporarily enqueue unconditionally.
+
+- Not seeing LLM explanation:
+  - The worker prints it to the console; ensure the worker is running.
+  - You can also fetch the RQ job result by `alert_job_id`.
+
+---
+
+## Developer notes
+
+- Keep API thin: prediction + enqueue. Heavy work runs in the worker.
+- SHAP values are computed in the API, passed to the worker as a dict.
+- LLM/email code is isolated in `src/worker/llm.py` and `src/worker/email.py`.
+
+---
+
+<p><small>Project based on the <a target="_blank" href="https://github.com/Chim-SO/cookiecutter-mlops/">cookiecutter MLOps project template</a> and <a target="_blank" href="https://drivendata.github.io/cookiecutter-data-science/">cookiecutter data science</a>.</small></p>
