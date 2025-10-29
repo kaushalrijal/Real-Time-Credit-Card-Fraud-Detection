@@ -9,3 +9,4 @@ ipython==9.6.0
 lightgbm==4.6.0
 redis==7.0.1
 rq==2.6.0
+openai==2.6.1
