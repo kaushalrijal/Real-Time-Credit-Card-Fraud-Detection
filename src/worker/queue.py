@@ -1,6 +1,7 @@
 from redis import Redis
 from rq import Queue
-from src.config.settings import settings
+from src.config.settings import get_settings
+
 
 _redis = None
 _queues: dict[str, Queue] = {}
