@@ -10,7 +10,6 @@ BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR.parent / "models" / "fraud_model_SMOTE.joblib"
 FE_MODEL_PATH = BASE_DIR.parent / "models" / "feature_engineering.pkl"
 
-# TARGET_NAMES = ['setosa', 'versicolor', 'virginica']
 
 @lru_cache
 def load_model():
@@ -35,8 +34,9 @@ def predict_model(payload):
         # print(sample)
         sample_1, _ = fe.transform(sample)
         result = model.predict(sample_1)[0]
-        shap_values = shap_explain(sample_1)
+        shap_values_1 = shap_explain(sample_1)
+        shap_values = dict(zip(sample_1.columns, shap_values_1))
         # confidence = model.predict_proba(sample)[0]
-        return {"prediction" : result, "shap_values":shap_values}
+        return {"prediction_score" : result, "isFraud": 1 if result > 0.5 else 0, "shap_values":shap_values}
     else:
         return None
