@@ -14,6 +14,8 @@ _DEFAULT_ENV_FILES = (
     _PROJECT_ROOT / ".env.local",
 )
 
+class RedisConfig(BaseModel):
+    url: str = Field(default="redis://localhost:6379")
 
 def _env_files() -> tuple[str, ...]:
     """Return env files that should be loaded, keeping declared precedence."""
@@ -69,6 +71,8 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
     )
+
+    redis: RedisConfig = RedisConfig()
 
 
 @lru_cache
