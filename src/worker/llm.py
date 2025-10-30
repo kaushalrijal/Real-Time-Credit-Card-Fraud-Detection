@@ -16,32 +16,49 @@ def _top_k_from_shap_dict(shap_values: Dict[str, float], k: int) -> List[Tuple[s
     except Exception:
         return []
 
-def _build_prompt(prediction: float,
-                  shap_values_dict: Dict[str, float],
-                  raw_values: Optional[Dict[str, Any]] = None,
-                  top_k: int = 5,
-                  model_desc: str = "credit card fraud classifier") -> str:
+def _build_prompt(
+    prediction: float,
+    shap_values_dict: Dict[str, float],
+    raw_values: Optional[Dict[str, Any]] = None,
+    top_k: int = 5,
+    model_desc: str = "credit card fraud classifier",
+) -> str:
     """
-    Compatible prompt format with previous implementation, but works with a SHAP dict.
+    Prompt for a single-paragraph, technical yet readable LLM explanation.
     """
-    tops = _top_k_from_shap_dict(shap_values_dict, top_k)
-    lines = [
-        f"Model: {model_desc}",
-        f"Predicted probability (or score): {prediction}",
-        "Top feature contributions (feature | shap_value | raw_value if present):"
-    ]
+    tops = sorted(shap_values_dict.items(), key=lambda kv: abs(kv[1]), reverse=True)[:top_k]
+    features_descriptions = []
     for fname, sval in tops:
-        rval = f"{raw_values.get(fname)}" if raw_values and fname in raw_values else "N/A"
-        direction = "increases" if sval > 0 else "decreases"
-        lines.append(f"- {fname} | {sval:.6f} | {rval} -> {direction} risk")
+        if fname.lower().startswith("c"):
+            h = "merchant category"
+        elif fname.lower().startswith("v"):
+            h = "transaction context"
+        elif fname.lower().startswith("d"):
+            h = "transaction timing"
+        elif fname.lower() == "transactionamt":
+            h = "transaction amount"
+        elif fname.lower() in ["devicetype", "deviceinfo", "deviceinfo_clean"]:
+            h = "device used"
+        elif fname.lower() == "card6":
+            h = "credit card type"
+        elif fname.lower() in ["p_emaildomain", "r_emaildomain"]:
+            h = "email domain"
+        else:
+            h = fname
+        direction = "higher" if sval > 0 else "lower"
+        features_descriptions.append(f"{h} was {direction} than usual")
 
-    lines.append(
-        "Task: In plain, concise language (3-5 sentences) explain why the model predicted this value. "
-        "For each listed feature, state whether it increased or decreased the risk, its relative importance, "
-        "and give one short actionable recommendation. Return output as JSON with keys: "
-        "summary (string) and feature_explanations (list of {feature, direction, importance, suggestion})."
+    factors = "; ".join(features_descriptions)
+
+    return (
+        "You are an AI financial assistant. "
+        "Given a transaction flagged as potentially fraudulent, generate a single concise, technical, but customer-friendly paragraph explaining why. "
+        "DO NOT use bullet points, tables, or multiple paragraphs. "
+        "Mention the most important general factors like transaction amount, merchant details, timing, or device if they contributed. "
+        f"Example contributing factors: {factors}. "
+        "Convey that the model assigns risk based on patterns unusual for this account such as a new merchant, a different device, or a different purchase time or amount. "
+        "Conclude with a reminder this is for their protection. One single paragraph, no bullets, no headlines."
     )
-    return "\n".join(lines)
 
 def llm_explain(prediction: float,
                 shap_values: Dict[str, float],

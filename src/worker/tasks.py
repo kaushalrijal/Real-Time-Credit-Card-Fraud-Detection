@@ -1,5 +1,6 @@
 from typing import Dict, Any
 from src.worker.llm import llm_explain
+from src.worker.email import render_fraud_email
 from src.worker.email import send_email  # new
 
 def process_fraud_alert(transaction: Dict[str, Any], score: float, shap_values: Dict[str, float]) -> Dict[str, Any]:
@@ -16,9 +17,13 @@ def process_fraud_alert(transaction: Dict[str, Any], score: float, shap_values: 
 
     # Attempt email (no-op if disabled)
     subject = f"[ALERT] Fraudulent transaction (score={float(score):.3f})"
-    content = explanation.get("text") or str(explanation)
+    # content = explanation.get("text") or str(explanation)
+    html = render_fraud_email(
+        transaction=transaction,
+        llm_explanation_text=explanation.get("text") or str(explanation)
+    )
     recipient = transaction.get("email")  # falls back inside send_email
-    email_result = send_email(subject, content, recipient)
+    email_result = send_email(subject, html, recipient)
 
     return {
         "ok": True,
