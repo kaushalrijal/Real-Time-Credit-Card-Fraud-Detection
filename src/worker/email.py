@@ -4,15 +4,15 @@ import asyncio
 import aiosmtplib
 
 # Feature-flag to enable/disable sending without touching call sites
-ENABLE_EMAIL = False  # flip to True when SMTP creds are ready
+ENABLE_EMAIL = True  # flip to True when SMTP creds are ready
 
 # Temporary hardcoded SMTP config (move to settings/env later)
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
-SMTP_USERNAME = "you@example.com"
-SMTP_PASSWORD = "app_password_or_smtp_password"
-SMTP_FROM = "fraud-alerts@example.com"
-DEFAULT_TO = "security@example.com"
+SMTP_USERNAME = "***REMOVED***"
+SMTP_PASSWORD = "***REMOVED***"
+SMTP_FROM = "***REMOVED***"
+DEFAULT_TO = "rijalkaushal2@gmail.com"
 
 async def _send_email_async(subject: str, content: str, to_address: str):
     msg = EmailMessage()
