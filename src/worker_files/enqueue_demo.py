@@ -1,5 +1,5 @@
-from src.worker.queue import get_queue
-from src.worker.tasks import process_fraud_alert
+from src.worker_files.queue_utils import get_queue
+from src.worker_files.tasks import process_fraud_alert
 
 if __name__ == "__main__":
     q = get_queue("fraud-alerts")
