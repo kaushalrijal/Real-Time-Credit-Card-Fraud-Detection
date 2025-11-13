@@ -9,11 +9,11 @@ interface LandingProps {
 
 export default function Landing({ onGetStarted }: LandingProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary flex flex-col">
+    <div className="min-h-screen bg-linear-to-br from-background via-background to-secondary flex flex-col">
       {/* Header */}
       <header className="px-6 py-6 border-b border-border">
         <div className="max-w-6xl mx-auto flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-linear-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
             <BarChart3 className="w-6 h-6 text-accent-foreground" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">Fraud Guard</h1>
@@ -33,7 +33,7 @@ export default function Landing({ onGetStarted }: LandingProps) {
 
           <div className="grid md:grid-cols-3 gap-6 py-8">
             <div className="flex flex-col items-center gap-3 p-6 rounded-lg bg-secondary/50 border border-border">
-              <div className="w-12 h-12 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-linear-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
                 <Shield className="w-6 h-6 text-accent-foreground" />
               </div>
               <h3 className="font-semibold text-foreground">High Accuracy</h3>
@@ -41,7 +41,7 @@ export default function Landing({ onGetStarted }: LandingProps) {
             </div>
 
             <div className="flex flex-col items-center gap-3 p-6 rounded-lg bg-secondary/50 border border-border">
-              <div className="w-12 h-12 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-linear-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
                 <Zap className="w-6 h-6 text-accent-foreground" />
               </div>
               <h3 className="font-semibold text-foreground">Real-time Analysis</h3>
@@ -49,7 +49,7 @@ export default function Landing({ onGetStarted }: LandingProps) {
             </div>
 
             <div className="flex flex-col items-center gap-3 p-6 rounded-lg bg-secondary/50 border border-border">
-              <div className="w-12 h-12 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-linear-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
                 <BarChart3 className="w-6 h-6 text-accent-foreground" />
               </div>
               <h3 className="font-semibold text-foreground">Explainable AI</h3>
@@ -59,7 +59,7 @@ export default function Landing({ onGetStarted }: LandingProps) {
 
           <Button
             onClick={onGetStarted}
-            className="bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent text-accent-foreground px-8 py-6 text-lg"
+            className="bg-linear-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent text-accent-foreground px-8 py-6 text-lg"
           >
             Get Started
           </Button>

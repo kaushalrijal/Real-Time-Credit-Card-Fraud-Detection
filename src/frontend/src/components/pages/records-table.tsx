@@ -1,26 +1,36 @@
-"use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { useState, useMemo } from "react"
+import { useState, useMemo, type SetStateAction, type Dispatch } from "react"
 
-interface Record{
-      id: string
-      timestamp: string
-      probability: number
-      isFraud: string,
-      shap_values: Array<{ feature: string; value: number }>
-      transactionId?: string
-      amount?: number
-    }
-
-interface RecordsTableProps {
-  records: Record[]
+interface Record {
+  id: string
+  timestamp: string
+  probability: number
+  isFraud: string,
+  shap_values: Array<{ feature: string; value: number }>
+  transactionId?: string
+  amount?: number
 }
 
-export default function RecordsTable({ records }: RecordsTableProps) {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [sortBy, setSortBy] = useState<"timestamp" | "probability">("timestamp")
+interface RecordsTableProps {
+  records: Record[],
+  setCurrentPage: Dispatch<SetStateAction<"records" | "landing" | "demo" | "visualization" | "chart">>,
+  setLastResponse: Dispatch<SetStateAction<{
+    isFraud: string;
+    probability: number;
+    shap_values: Array<{
+      feature: string;
+      value: number;
+    }>;
+    transactionId?: string;
+    amount?: number;
+  } | null>>
+}
+
+export default function RecordsTable({ records, setCurrentPage, setLastResponse }: RecordsTableProps) {
+  const [ searchTerm, setSearchTerm ] = useState("")
+  const [ sortBy, setSortBy ] = useState<"timestamp" | "probability">("timestamp")
 
   const filteredRecords = useMemo(() => {
     const result = records.filter(
@@ -36,7 +46,12 @@ export default function RecordsTable({ records }: RecordsTableProps) {
     }
 
     return result
-  }, [records, searchTerm, sortBy])
+  }, [ records, searchTerm, sortBy ])
+
+  const handleRecordClick = (record: Record) => {
+    setLastResponse({ isFraud: record.isFraud, probability: record.probability, shap_values: record.shap_values, amount: record.amount, transactionId: record.transactionId })
+    setCurrentPage("visualization");
+  }
 
   return (
     <div className="p-8 space-y-6">
@@ -77,9 +92,9 @@ export default function RecordsTable({ records }: RecordsTableProps) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                     <th className="text-left py-3 px-4 font-semibold text-foreground">S.N.</th>
-                      <th className="text-left py-3 px-4 font-semibold text-foreground">Record ID</th>
-                       <th className="text-left py-3 px-4 font-semibold text-foreground">Transaction ID</th>
+                    <th className="text-left py-3 px-4 font-semibold text-foreground">S.N.</th>
+                    <th className="text-left py-3 px-4 font-semibold text-foreground">Record ID</th>
+                    <th className="text-left py-3 px-4 font-semibold text-foreground">Transaction ID</th>
                     <th className="text-left py-3 px-4 font-semibold text-foreground">Amount</th>
                     <th className="text-left py-3 px-4 font-semibold text-foreground">Timestamp</th>
                     <th className="text-left py-3 px-4 font-semibold text-foreground">Probability</th>
@@ -88,11 +103,11 @@ export default function RecordsTable({ records }: RecordsTableProps) {
                 </thead>
                 <tbody>
                   {filteredRecords.map((record, index) => (
-                    <tr key={record.id} className={`border-b border-border transition-colors ${record.isFraud === "Fraud" ? "bg-red-100" : "hover:bg-secondary/30"}`}>
+                    <tr key={record.id} onClick={() => handleRecordClick(record)} className={`border-b border-border transition-colors ${record.isFraud === "Fraud" ? "bg-red-100" : "hover:bg-secondary/30"}`}>
                       <td className="py-3 px-4 text-foreground font-mono text-xs">{index + 1}</td>
                       <td className="py-3 px-4 text-foreground font-mono text-xs">{record.id}</td>
-                        <td className="py-3 px-4 text-foreground font-mono text-xs">{record.transactionId || "N/A"}</td>
-                        <td className="py-3 px-4 text-foreground font-mono text-xs">${record.amount?.toFixed(2) || "N/A"}</td>
+                      <td className="py-3 px-4 text-foreground font-mono text-xs">{record.transactionId || "N/A"}</td>
+                      <td className="py-3 px-4 text-foreground font-mono text-xs">${record.amount?.toFixed(2) || "N/A"}</td>
                       <td className="py-3 px-4 text-muted-foreground">{record.timestamp}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
@@ -107,9 +122,8 @@ export default function RecordsTable({ records }: RecordsTableProps) {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            record.isFraud === "Fraud" ? "bg-white text-red-700" : "bg-green-100 text-green-700"
-                          }`}
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${record.isFraud === "Fraud" ? "bg-white text-red-700" : "bg-green-100 text-green-700"
+                            }`}
                         >
                           {record.isFraud}
                         </span>

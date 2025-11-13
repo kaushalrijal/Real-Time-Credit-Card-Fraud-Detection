@@ -13,7 +13,7 @@ interface ResponseVisualizationProps {
     amount?: number
   } | null
 
-    shapValues: Array<{ feature: string; value: number }>   
+  shapValues: Array<{ feature: string; value: number }>
 }
 
 export default function ResponseVisualization({ response, shapValues }: ResponseVisualizationProps) {
@@ -29,7 +29,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
     )
   }
 
-  const topShapValues = [...response.shap_values].sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
+  const topShapValues = [ ...response.shap_values ].sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
   console.log(topShapValues)
 
   const shapWithColors = topShapValues.map((item) => ({
@@ -81,7 +81,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
               <p className="text-2xl font-bold text-accent">{(response.probability * 100).toFixed(2)}%</p>
               <div className="mt-4 w-full bg-border rounded-full h-3">
                 <div
-                  className="bg-gradient-to-r from-accent to-accent/80 h-3 rounded-full transition-all"
+                  className="bg-linear-to-r from-accent to-accent/80 h-3 rounded-full transition-all"
                   style={{ width: `${response.probability * 100}%` }}
                 />
               </div>
@@ -104,7 +104,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
               </div>
               <div className="w-full bg-border rounded-full h-2">
                 <div
-                  className="bg-gradient-to-r from-red-500 to-red-400 h-2 rounded-full"
+                  className="bg-linear-to-r from-red-500 to-red-400 h-2 rounded-full"
                   style={{ width: `${response.probability * 100}%` }}
                 />
               </div>
@@ -116,7 +116,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
               </div>
               <div className="w-full bg-border rounded-full h-2">
                 <div
-                  className="bg-gradient-to-r from-green-500 to-green-400 h-2 rounded-full"
+                  className="bg-linear-to-r from-green-500 to-green-400 h-2 rounded-full"
                   style={{ width: `${(1 - response.probability) * 100}%` }}
                 />
               </div>
@@ -145,7 +145,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
                   borderRadius: "0.625rem",
                 }}
               />
-              <Bar dataKey="value" radius={[0, 8, 8, 0]}/>
+              <Bar dataKey="value" radius={[ 0, 8, 8, 0 ]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
@@ -179,7 +179,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
         </CardContent>
       </Card>
 
-      <ShapAreaChart shap_values={shapValues}/>
+      <ShapAreaChart shap_values={shapValues} />
     </div>
   )
 }

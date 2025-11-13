@@ -6,10 +6,11 @@ import ResponseVisualization from "@/components/pages/response-visualization"
 import RecordsTable from "@/components/pages/records-table"
 import ProbabilityChart from "@/components/pages/probability-chart"
 import { getTopNFeatures } from "./utils"
+import { LoadingOverlay } from "./components/Loading"
 
 export default function Home() {
   const [ currentPage, setCurrentPage ] = useState<"landing" | "demo" | "visualization" | "records" | "chart">("landing")
-  const [ isLoading, setIsLoading ] = useState<Boolean>(false);
+  const [ isLoading, setIsLoading ] = useState<boolean>(false);
   const [ records, setRecords ] = useState<
     Array<{
       id: string
@@ -70,7 +71,7 @@ export default function Home() {
       timestamp: new Date().toLocaleString(),
       probability: result.prediction_score,
       isFraud: Math.round(Number(result.isFraud)) == 1 ? "Fraud" : "Legit",
-      shap_values: topValues,
+      shap_values: data,
       transactionId: customData.TransactionID,
       amount: Number(customData.TransactionAmt),
     }
@@ -82,7 +83,7 @@ export default function Home() {
 
   return (
     <div className="flex h-screen bg-background gap-4">
-
+      <LoadingOverlay isLoading={isLoading} message="Analyzing..." />
       {currentPage !== "landing" && <Sidebar currentPage={currentPage} onPageChange={setCurrentPage} />}
       <div className="flex-1 flex flex-col overflow-hidden">
         {currentPage !== "landing" && (
@@ -97,7 +98,7 @@ export default function Home() {
             <Demo onCustomData={handleCustomData} />
           )}
           {currentPage === "visualization" && <ResponseVisualization response={lastResponse} shapValues={fullShapValues} />}
-          {currentPage === "records" && <RecordsTable records={records} />}
+          {currentPage === "records" && <RecordsTable records={records} setCurrentPage={setCurrentPage} setLastResponse={setLastResponse} />}
           {currentPage === "chart" && <ProbabilityChart records={records} />}
         </main>
       </div>
