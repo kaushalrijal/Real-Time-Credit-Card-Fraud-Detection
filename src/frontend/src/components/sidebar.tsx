@@ -10,16 +10,16 @@ interface SidebarProps {
 export default function Sidebar({ currentPage, onPageChange }: SidebarProps) {
   const navItems = [
     { id: "demo", label: "Demo", icon: Zap },
-    { id: "visualization", label: "Response Visualization", icon: Eye },
+    { id: "visualization", label: "Response", icon: Eye },
     { id: "records", label: "Records Table", icon: Table },
     { id: "chart", label: "Probability Chart", icon: TrendingUp },
   ] as const
 
   return (
-    <aside className="w-64 border-r border-border bg-sidebar flex flex-col">
-      <div className="p-6 border-b border-sidebar-border">
+    <aside className="w-64 flex flex-col bg-sidebar ml-4 my-4 rounded-md gap-3">
+      <div className="p-6 border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-accent to-accent/80 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-linear-to-tl from-orange-600 to-yellow-400 rounded-lg flex items-center justify-center">
             <BarChart3 className="w-6 h-6 text-accent-foreground" />
           </div>
           <div>
@@ -37,13 +37,14 @@ export default function Sidebar({ currentPage, onPageChange }: SidebarProps) {
             <button
               key={item.id}
               onClick={() => onPageChange(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent/10"
-              }`}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive
+                // ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                ? " border-l-8 border-sidebar-accent font-bold bg-linear-to-tl from-orange-600/10 to-yellow-400/10"
+                // : "text-sidebar-foreground hover:bg-sidebar-accent/10"
+                : "text-gray-500"
+                }`}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className={`w-5 h-5 ${isActive && "text-sidebar-accent"}`} />
               <span>{item.label}</span>
             </button>
           )

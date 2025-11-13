@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import { AreaChart, Area, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 interface ShapAreaChartProps {
   shap_values: Array<{ feature: string; value: number }>

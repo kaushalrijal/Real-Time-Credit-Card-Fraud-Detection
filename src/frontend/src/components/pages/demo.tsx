@@ -6,26 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { DEMO_DATA } from "@/utils"
 
 interface DemoProps {
-//   onRunDemo: (data: {
-//     prediction: string
-//     probability: number
-//     shap_values: Array<{ feature: string; value: number }>
-//     transactionId?: string
-//     amount?: number
-//   }) => void
   onCustomData: (data: Record<string, any>) => void
-  lastResponse: {
-    isFraud: string,
-    probability: number
-    shap_values: Array<{ feature: string; value: number }>
-    transactionId?: string
-    amount?: number
-  } | null
 }
 
-export default function Demo({ onCustomData, lastResponse }: DemoProps) {
-  const [customInput, setCustomInput] = useState("")
-  const [customError, setCustomError] = useState("")
+export default function Demo({ onCustomData }: DemoProps) {
+  const [ customInput, setCustomInput ] = useState("")
+  const [ customError, setCustomError ] = useState("")
 
   const handleCustomSubmit = (customData: string) => {
     try {
@@ -74,7 +60,7 @@ export default function Demo({ onCustomData, lastResponse }: DemoProps) {
                 </div>
                 <Button
                   onClick={() => setCustomInput(JSON.stringify(demo, null, 2))}
-                  className="w-full bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 text-accent-foreground font-medium"
+                  className="w-full bg-linear-to-tl from-orange-600 to-yellow-400 hover:from-accent/90 hover:to-accent/70 text-accent-foreground font-medium"
                 >
                   Use Demo
                 </Button>
@@ -103,7 +89,7 @@ export default function Demo({ onCustomData, lastResponse }: DemoProps) {
           <Button
             onClick={() => handleCustomSubmit(customInput)}
             disabled={!customInput.trim()}
-            className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 text-accent-foreground w-full disabled:opacity-50"
+            className="bg-linear-to-tl from-orange-600 to-yellow-400 hover:from-accent/90 hover:to-accent/70 text-accent-foreground w-full disabled:opacity-50"
           >
             Submit Custom Data
           </Button>

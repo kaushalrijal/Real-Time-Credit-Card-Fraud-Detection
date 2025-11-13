@@ -77,16 +77,22 @@ export default function RecordsTable({ records }: RecordsTableProps) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-3 px-4 font-semibold text-foreground">Record ID</th>
+                     <th className="text-left py-3 px-4 font-semibold text-foreground">S.N.</th>
+                      <th className="text-left py-3 px-4 font-semibold text-foreground">Record ID</th>
+                       <th className="text-left py-3 px-4 font-semibold text-foreground">Transaction ID</th>
+                    <th className="text-left py-3 px-4 font-semibold text-foreground">Amount</th>
                     <th className="text-left py-3 px-4 font-semibold text-foreground">Timestamp</th>
                     <th className="text-left py-3 px-4 font-semibold text-foreground">Probability</th>
                     <th className="text-left py-3 px-4 font-semibold text-foreground">Prediction</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredRecords.map((record) => (
-                    <tr key={record.id} className="border-b border-border hover:bg-secondary/30 transition-colors">
+                  {filteredRecords.map((record, index) => (
+                    <tr key={record.id} className={`border-b border-border transition-colors ${record.isFraud === "Fraud" ? "bg-red-100" : "hover:bg-secondary/30"}`}>
+                      <td className="py-3 px-4 text-foreground font-mono text-xs">{index + 1}</td>
                       <td className="py-3 px-4 text-foreground font-mono text-xs">{record.id}</td>
+                        <td className="py-3 px-4 text-foreground font-mono text-xs">{record.transactionId || "N/A"}</td>
+                        <td className="py-3 px-4 text-foreground font-mono text-xs">${record.amount?.toFixed(2) || "N/A"}</td>
                       <td className="py-3 px-4 text-muted-foreground">{record.timestamp}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
@@ -102,7 +108,7 @@ export default function RecordsTable({ records }: RecordsTableProps) {
                       <td className="py-3 px-4">
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            record.isFraud === "Fraud" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
+                            record.isFraud === "Fraud" ? "bg-white text-red-700" : "bg-green-100 text-green-700"
                           }`}
                         >
                           {record.isFraud}
