@@ -1,7 +1,7 @@
 from typing import Dict, Any
-from src.worker.llm import llm_explain
-from src.worker.email import render_fraud_email
-from src.worker.email import send_email  # new
+from src.worker_files.llm import llm_explain
+from src.worker_files.email_utils import render_fraud_email
+from src.worker_files.email_utils import send_email  # new
 
 def process_fraud_alert(transaction: Dict[str, Any], score: float, shap_values: Dict[str, float]) -> Dict[str, Any]:
     explanation = llm_explain(
