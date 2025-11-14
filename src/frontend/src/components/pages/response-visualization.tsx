@@ -30,7 +30,6 @@ export default function ResponseVisualization({ response, shapValues }: Response
   }
 
   const topShapValues = [ ...response.shap_values ].sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
-  console.log(topShapValues)
 
   const shapWithColors = topShapValues.map((item) => ({
     ...item,
