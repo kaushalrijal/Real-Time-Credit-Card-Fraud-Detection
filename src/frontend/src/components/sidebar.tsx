@@ -1,10 +1,10 @@
 "use client"
 
-import { BarChart3, Eye, Table, TrendingUp, Zap } from "lucide-react"
+import { BarChart3, Eye, FileText, Table, TrendingUp, Zap } from "lucide-react"
 
 interface SidebarProps {
-  currentPage: "landing" | "demo" | "visualization" | "records" | "chart"
-  onPageChange: (page: "landing" | "demo" | "visualization" | "records" | "chart") => void
+  currentPage: "landing" | "demo" | "visualization" | "records" | "chart" | "processor"
+  onPageChange: (page: "landing" | "demo" | "visualization" | "records" | "chart" | "processor") => void
 }
 
 export default function Sidebar({ currentPage, onPageChange }: SidebarProps) {
@@ -13,6 +13,7 @@ export default function Sidebar({ currentPage, onPageChange }: SidebarProps) {
     { id: "visualization", label: "Response", icon: Eye },
     { id: "records", label: "Records Table", icon: Table },
     { id: "chart", label: "Probability Chart", icon: TrendingUp },
+    { id: "processor", label: "Raw Data Processor", icon: FileText },
   ] as const
 
   return (

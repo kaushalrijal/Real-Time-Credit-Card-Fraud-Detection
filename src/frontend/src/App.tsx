@@ -7,9 +7,10 @@ import RecordsTable from "@/components/pages/records-table"
 import ProbabilityChart from "@/components/pages/probability-chart"
 import { getTopNFeatures } from "./utils"
 import { LoadingOverlay } from "./components/Loading"
+import RawDataProcessor from "@/components/pages/raw-data-processor"
 
 export default function Home() {
-  const [ currentPage, setCurrentPage ] = useState<"landing" | "demo" | "visualization" | "records" | "chart">("landing")
+  const [ currentPage, setCurrentPage ] = useState<"landing" | "demo" | "visualization" | "records" | "chart" | "processor">("demo")
   const [ isLoading, setIsLoading ] = useState<boolean>(false);
   const [ records, setRecords ] = useState<
     Array<{
@@ -100,6 +101,7 @@ export default function Home() {
           {currentPage === "visualization" && <ResponseVisualization response={lastResponse} shapValues={fullShapValues} />}
           {currentPage === "records" && <RecordsTable records={records} setCurrentPage={setCurrentPage} setLastResponse={setLastResponse} />}
           {currentPage === "chart" && <ProbabilityChart records={records} />}
+          {currentPage === "processor" && <RawDataProcessor />}
         </main>
       </div>
     </div>

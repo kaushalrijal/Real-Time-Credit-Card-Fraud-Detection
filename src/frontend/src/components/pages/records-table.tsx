@@ -15,7 +15,7 @@ interface Record {
 
 interface RecordsTableProps {
   records: Record[],
-  setCurrentPage: Dispatch<SetStateAction<"records" | "landing" | "demo" | "visualization" | "chart">>,
+  setCurrentPage: Dispatch<SetStateAction<"records" | "landing" | "demo" | "visualization" | "chart" | "processor">>,
   setLastResponse: Dispatch<SetStateAction<{
     isFraud: string;
     probability: number;
