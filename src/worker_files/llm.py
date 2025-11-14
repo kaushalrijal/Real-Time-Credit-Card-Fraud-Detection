@@ -25,6 +25,7 @@ def _build_prompt(
 ) -> str:
     """
     Prompt for a single-paragraph, technical yet readable LLM explanation.
+    Includes actual transaction data to prevent hallucinations.
     """
     tops = sorted(shap_values_dict.items(), key=lambda kv: abs(kv[1]), reverse=True)[:top_k]
     features_descriptions = []
@@ -50,14 +51,37 @@ def _build_prompt(
 
     factors = "; ".join(features_descriptions)
 
+    # Extract actual transaction data
+    transaction_data = []
+    if raw_values:
+        if "TransactionAmt" in raw_values:
+            transaction_data.append(f"Transaction Amount: ${raw_values['TransactionAmt']:.2f}")
+        if "TransactionID" in raw_values:
+            transaction_data.append(f"Transaction ID: {raw_values['TransactionID']}")
+        if "TransactionDT" in raw_values:
+            transaction_data.append(f"Transaction Date/Time: {raw_values['TransactionDT']}")
+        # Add other relevant fields you want to include
+        if "card4" in raw_values:
+            transaction_data.append(f"Card Type: {raw_values['card4']}")
+        if "addr1" in raw_values or "addr2" in raw_values:
+            location = f"{raw_values.get('addr1', '')}, {raw_values.get('addr2', '')}".strip(", ")
+            if location:
+                transaction_data.append(f"Location: {location}")
+
+    transaction_info = "\n".join(transaction_data) if transaction_data else "Transaction details not available"
+
     return (
         "You are an AI financial assistant. "
         "Given a transaction flagged as potentially fraudulent, generate a single concise, technical, but customer-friendly paragraph explaining why. "
         "DO NOT use bullet points, tables, or multiple paragraphs. "
-        "Mention the most important general factors like transaction amount, merchant details, timing, or device if they contributed. "
-        f"Example contributing factors: {factors}. "
-        "Convey that the model assigns risk based on patterns unusual for this account such as a new merchant, a different device, or a different purchase time or amount. "
-        "Conclude with a reminder this is for their protection. One single paragraph, no bullets, no headlines."
+        "CRITICAL: Only use the factual transaction data provided below. Do NOT make up or estimate any amounts, dates, or other details.\n\n"
+        f"ACTUAL TRANSACTION DATA (use only these values, do not invent anything):\n{transaction_info}\n\n"
+        f"Model risk score: {prediction:.2f}\n"
+        f"Key contributing factors (patterns detected): {factors}\n\n"
+        "Write one paragraph explaining why this specific transaction was flagged, referencing the actual amount and other provided details. "
+        "Mention that the model detected unusual patterns compared to the account's typical behavior. "
+        "Conclude with a reminder this is for their protection. "
+        "ONE SINGLE PARAGRAPH ONLY, no bullets, no tables, no line breaks."
     )
 
 def llm_explain(prediction: float,
