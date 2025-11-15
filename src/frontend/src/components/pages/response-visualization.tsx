@@ -1,8 +1,8 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import ShapAreaChart from "../shap-area-chart"
+// import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+// import ShapAreaChart from "../shap-area-chart"
 
 interface ResponseVisualizationProps {
   response: {
@@ -77,11 +77,11 @@ export default function ResponseVisualization({ response, shapValues }: Response
             </div>
             <div>
               <p className="text-sm text-muted-foreground mb-2">Confidence Score</p>
-              <p className="text-2xl font-bold text-accent">{(response.probability * 100).toFixed(2)}%</p>
+              <p className="text-2xl font-bold text-accent">{((response.isFraud === "Fraud" ? response.probability : 1 - response.probability) * 100).toFixed(2)}%</p>
               <div className="mt-4 w-full bg-border rounded-full h-3">
                 <div
                   className="bg-linear-to-r from-accent to-accent/80 h-3 rounded-full transition-all"
-                  style={{ width: `${response.probability * 100}%` }}
+                  style={{ width: `${(response.isFraud === "Fraud" ? response.probability : 1 - response.probability) * 100}%` }}
                 />
               </div>
             </div>
@@ -99,7 +99,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
             <div>
               <div className="flex justify-between mb-2">
                 <p className="text-sm font-medium text-foreground">Fraud</p>
-                <p className="text-sm font-bold text-foreground">{(response.probability * 100).toFixed(1)}%</p>
+                <p className="text-sm font-bold text-foreground">{(response.probability * 100).toFixed(2)}%</p>
               </div>
               <div className="w-full bg-border rounded-full h-2">
                 <div
@@ -111,7 +111,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
             <div>
               <div className="flex justify-between mb-2">
                 <p className="text-sm font-medium text-foreground">Not Fraud</p>
-                <p className="text-sm font-bold text-foreground">{((1 - response.probability) * 100).toFixed(1)}%</p>
+                <p className="text-sm font-bold text-foreground">{((1 - response.probability) * 100).toFixed(2)}%</p>
               </div>
               <div className="w-full bg-border rounded-full h-2">
                 <div
@@ -124,7 +124,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
         </CardContent>
       </Card>
 
-      <Card>
+      {/* <Card>
         <CardHeader>
           <CardTitle>Top 10 SHAP Feature Importance</CardTitle>
           <CardDescription>
@@ -148,7 +148,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
-      </Card>
+      </Card> */}
 
       <Card>
         <CardHeader>
@@ -163,7 +163,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
                   <span className="text-sm font-medium text-foreground">{item.feature}</span>
                   <span className={`text-sm font-bold ${item.value > 0 ? "text-green-500" : "text-red-500"}`}>
                     {item.value > 0 ? "+" : ""}
-                    {(item.value * 100).toFixed(2)}%
+                    {(item.value).toFixed(3)}
                   </span>
                 </div>
                 <div className="w-full bg-border rounded-full h-2 overflow-hidden">
@@ -178,7 +178,7 @@ export default function ResponseVisualization({ response, shapValues }: Response
         </CardContent>
       </Card>
 
-      <ShapAreaChart shap_values={shapValues} />
+      {/* <ShapAreaChart shap_values={shapValues} /> */}
     </div>
   )
 }

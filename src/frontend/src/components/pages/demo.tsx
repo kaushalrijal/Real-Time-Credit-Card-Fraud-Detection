@@ -125,7 +125,7 @@ export default function Demo({ onCustomData }: DemoProps) {
               <textarea
                 value={customInput}
                 onChange={(e) => setCustomInput(e.target.value)}
-                placeholder="Paste your custom transaction data here...&#10;&#10;Example:&#10;Transaction ID: TXN-999&#10;Amount: $4500.00&#10;Type: Purchase"
+                placeholder="Paste your custom transaction data here..."
                 className="w-full h-64 px-4 py-3 border-2 bg-white border-gray-200 rounded-xl focus:border-amber-500 focus:outline-none resize-none text-sm font-mono"
               />
             </div>
