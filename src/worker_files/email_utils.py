@@ -52,9 +52,7 @@ def render_fraud_email(transaction, llm_explanation_text):
         <h3>Transaction Details:</h3>
         <ul>
           <li><strong>Transaction ID:</strong> {transaction.get('TransactionID','N/A')}</li>
-          <li><strong>Date:</strong> {transaction.get('transaction_date','N/A')}</li>
           <li><strong>Amount:</strong> {transaction.get('TransactionAmt','N/A')} {transaction.get('currency','')}</li>
-          <li><strong>Merchant:</strong> {transaction.get('merchant_name','N/A')}</li>
         </ul>
         <h3>Reason for Flagging (AI Explanation):</h3>
         <p style="background-color: #f9f9f9; padding: 10px; border-left: 4px solid #007BFF;">
@@ -62,13 +60,10 @@ def render_fraud_email(transaction, llm_explanation_text):
         </p>
         <p>This means the model identified patterns in this transaction that differ from your usual spending behavior.</p>
         <p>If this transaction was made by you, no action is needed.</p>
-        <p>If you do not recognize this transaction, please contact our fraud support team immediately at 
-          <a href="mailto:[support_email]">[support_email]</a> or call <strong>[support_phone]</strong>.
-        </p>
+        <p>If you do not recognize this transaction, please contact our fraud support team immediately</p>
         <p>Thank you for helping us keep your account secure.</p>
         <p>Best regards,<br>
         <strong>The Fraud Detection Team</strong><br>
-        [company_name]</p>
       </body>
     </html>
     """
