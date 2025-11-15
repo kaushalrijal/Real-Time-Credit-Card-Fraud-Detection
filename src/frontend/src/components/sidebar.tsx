@@ -52,9 +52,9 @@ export default function Sidebar({ currentPage, onPageChange }: SidebarProps) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-sidebar-border">
+      {/* <div className="p-4 border-t border-sidebar-border">
         <p className="text-xs text-sidebar-foreground/60">v1.0 • Production</p>
-      </div>
+      </div> */}
     </aside>
   )
 }

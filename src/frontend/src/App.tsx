@@ -87,12 +87,12 @@ export default function Home() {
       <LoadingOverlay isLoading={isLoading} message="Analyzing..." />
       {currentPage !== "landing" && <Sidebar currentPage={currentPage} onPageChange={setCurrentPage} />}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {currentPage !== "landing" && (
+        {/* {currentPage !== "landing" && (
           <header className=" border-border bg-sidebar px-8 py-6 my-4 rounded-md">
             <h1 className="text-3xl font-bold text-foreground">Credit Card Fraud Detection Dashboard</h1>
             <p className="text-muted-foreground mt-1">AI-powered fraud detection with SHAP explainability</p>
           </header>
-        )}
+        )} */}
         <main className="flex-1 overflow-auto">
           {currentPage === "landing" && <Landing onGetStarted={() => setCurrentPage("demo")} />}
           {currentPage === "demo" && (
