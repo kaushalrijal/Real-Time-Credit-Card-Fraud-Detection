@@ -70,18 +70,24 @@ def _build_prompt(
 
     transaction_info = "\n".join(transaction_data) if transaction_data else "Transaction details not available"
 
-    return (
-        "You are an AI financial assistant. "
-        "Given a transaction flagged as potentially fraudulent, generate a single concise, technical, but customer-friendly paragraph explaining why. "
-        "DO NOT use bullet points, tables, or multiple paragraphs. "
-        "CRITICAL: Only use the factual transaction data provided below. Do NOT make up or estimate any amounts, dates, or other details.\n\n"
-        f"ACTUAL TRANSACTION DATA (use only these values, do not invent anything):\n{transaction_info}\n\n"
-        f"Model risk score: {prediction:.2f}\n"
-        f"Key contributing factors (patterns detected): {factors}\n\n"
-        "Write one paragraph explaining why this specific transaction was flagged, referencing the actual amount and other provided details. "
-        "Mention that the model detected unusual patterns compared to the account's typical behavior. "
-        "Conclude with a reminder this is for their protection. "
-        "ONE SINGLE PARAGRAPH ONLY, no bullets, no tables, no line breaks."
+    return (f"""
+        You are an AI financial assistant. Generate a single concise paragraph explaining why this transaction was flagged as potentially fraudulent. Do not use bullet points, tables, or multiple paragraphs. Use only the factual transaction data and feature information provided below. Do not invent or infer anything not explicitly shown.
+
+ACTUAL TRANSACTION DATA:
+{transaction_info}
+
+Model risk score: {prediction:.2f}
+
+Feature contributions (SHAP values):
+{raw_values}
+
+The SHAP Values are:
+{tops}
+
+The SHAP Values should be explained in descending order of the SHAP Values for the features(Feature with highest SHAP Value should be explained first)
+
+In one paragraph, explain the fraud flag by mentioning only the features whose SHAP values are positive. For each positive SHAP feature, explicitly state the feature name, the feature value, and its SHAP value, and describe how that specific feature increased the likelihood of fraud. Also state that the model detected patterns that differ from the account’s usual behavior. End with a brief reminder that the alert is for the customer’s protection. ONE PARAGRAPH ONLY.    
+    """
     )
 
 def llm_explain(prediction: float,
