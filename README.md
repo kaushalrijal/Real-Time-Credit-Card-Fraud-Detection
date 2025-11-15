@@ -45,6 +45,27 @@ realtime_credit_card_fraud_detection/
 - pip
 - Redis Server (for background jobs)
 
+## 📥 Download Model File
+
+This repository does **not** include the trained model due to size limitations.  
+Please download the model manually and place it in the correct folder.
+
+### **🔗 Download Link**
+👉 [Click here to download the model](https://drive.google.com/file/d/1pGxxsKQgke74WRusf14PANakACWE1aeO/view?usp=sharing)
+
+### **📂 File Location**
+After downloading, place the file here:
+
+```
+project-root/
+└── src/api/models/
+    └── fraud_model_SMOTE_improved.joblib
+```
+
+
+The application will not run correctly unless the model is placed in this directory.
+
+
 ## Quickstart
 
 ### 1) Clone and set up Python
@@ -87,7 +108,7 @@ RQ forks by default. On macOS, if you see a fork-safety crash, either export the
 
 ```bash
 # Option A: Default worker
-python -m src.worker.worker
+python -m src.worker_files.worker_utils
 
 # Option B (macOS dev): avoid forking
 # Edit src/worker/worker.py to use SimpleWorker or run with:
