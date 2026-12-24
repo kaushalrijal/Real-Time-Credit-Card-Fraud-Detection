@@ -22,6 +22,16 @@ class LlmConfig(BaseModel):
     model: str = "gpt-4o-mini"
     base_url: str | None = None  # optional (e.g., Groq-compatible)
 
+
+class EmailConfig(BaseModel):
+    enabled: bool = False
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    username: str | None = None
+    password: SecretStr | None = None
+    from_address: str | None = None
+    to_address: str | None = None
+
 def _env_files() -> tuple[str, ...]:
     """Return env files that should be loaded, keeping declared precedence."""
     existing = tuple(str(path) for path in _DEFAULT_ENV_FILES if path.exists())
@@ -79,6 +89,7 @@ class Settings(BaseSettings):
 
     redis: RedisConfig = RedisConfig()
     llm: LlmConfig = LlmConfig()
+    email: EmailConfig = EmailConfig()
 
 @lru_cache
 def get_settings() -> Settings:

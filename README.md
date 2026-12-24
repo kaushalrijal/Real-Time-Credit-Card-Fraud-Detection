@@ -154,11 +154,12 @@ LLM (optional, for explanations in the worker):
 - `LLM__BASE_URL` – optional base URL if using an OpenAI-compatible endpoint
 
 Email (optional, when you enable email sending):
+- `EMAIL__ENABLED` (default: false)
 - `EMAIL__SMTP_HOST`, `EMAIL__SMTP_PORT`
 - `EMAIL__USERNAME`, `EMAIL__PASSWORD`
 - `EMAIL__FROM_ADDRESS`, `EMAIL__TO_ADDRESS`
 
-You can also hardcode temporary values inside `src/worker/llm.py` and `src/worker/email.py` while developing, then migrate to settings.
+Keep secrets in your `.env` file (see `.env.example`) or environment, never in source files. `.env` and `.env.local` are gitignored.
 
 ---
 
@@ -167,8 +168,8 @@ You can also hardcode temporary values inside `src/worker/llm.py` and `src/worke
 - API route `POST /api/v1/predict` computes a score and SHAP values.
 - If `isFraud == 1`, it enqueues a job to the `fraud-alerts` queue:
   - Worker runs `process_fraud_alert(transaction, score, shap_values)`
-  - Worker generates an LLM explanation (`src/worker/llm.py`)
-  - Optionally sends an email (`src/worker/email.py`) when enabled
+  - Worker generates an LLM explanation (`src/worker_files/llm.py`)
+  - Optionally sends an email (`src/worker_files/email_utils.py`) when enabled
 
 To view results during development:
 - Watch the worker terminal for prints (the explanation text is printed).
@@ -180,13 +181,13 @@ To view results during development:
 
 The worker builds a concise, feature-attribution-driven prompt from SHAP values and transaction context. It calls an OpenAI-compatible API client and returns a structured object: `{ text, parsed, raw }`.
 
-Enable by setting `LLM__API_KEY` (or temporarily hardcoding in `src/worker/llm.py`).
+Enable by setting `LLM__API_KEY` (and `LLM__MODEL` / `LLM__BASE_URL` if using a non-OpenAI provider).
 
 ---
 
 ## Email integration (optional, gated)
 
-Email sending lives in `src/worker/email.py` and is disabled by default via `ENABLE_EMAIL = False`. When SMTP settings are available, set credentials and flip the flag to `True` to start sending emails from the worker.
+Email sending lives in `src/worker_files/email_utils.py` and is disabled by default (`EMAIL__ENABLED=false`). Fill in the SMTP settings in `.env` and set `EMAIL__ENABLED=true` to start sending emails from the worker.
 
 Common SMTP hosts/ports:
 - Gmail: `smtp.gmail.com:587` (STARTTLS) or `:465` (SSL)
@@ -221,7 +222,7 @@ Common SMTP hosts/ports:
 
 - Keep API thin: prediction + enqueue. Heavy work runs in the worker.
 - SHAP values are computed in the API, passed to the worker as a dict.
-- LLM/email code is isolated in `src/worker/llm.py` and `src/worker/email.py`.
+- LLM/email code is isolated in `src/worker_files/llm.py` and `src/worker_files/email_utils.py`.
 
 ---
 

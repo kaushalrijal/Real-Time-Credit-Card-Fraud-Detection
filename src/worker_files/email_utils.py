@@ -3,20 +3,22 @@ from email.message import EmailMessage
 import asyncio
 import aiosmtplib
 
-# Feature-flag to enable/disable sending without touching call sites
-ENABLE_EMAIL = True  # flip to True when SMTP creds are ready
+from src.config.settings import get_settings
 
-# Temporary hardcoded SMTP config (move to settings/env later)
-SMTP_HOST = "smtp.gmail.com"
-SMTP_PORT = 587
-SMTP_USERNAME = "***REMOVED***"
-SMTP_PASSWORD = "***REMOVED***"
-SMTP_FROM = "***REMOVED***"
-DEFAULT_TO = "acharyaprabin1025y@gmail.com"
 
-async def _send_email_async(subject: str, content: str, to_address: str):
+async def _send_email_async(
+    subject: str,
+    content: str,
+    to_address: str,
+    *,
+    host: str,
+    port: int,
+    username: str,
+    password: str,
+    from_address: str,
+):
     msg = EmailMessage()
-    msg["From"] = SMTP_FROM
+    msg["From"] = from_address
     msg["To"] = to_address
     msg["Subject"] = subject
 
@@ -24,23 +26,50 @@ async def _send_email_async(subject: str, content: str, to_address: str):
 
     await aiosmtplib.send(
         msg,
-        hostname=SMTP_HOST,
-        port=SMTP_PORT,
+        hostname=host,
+        port=port,
         start_tls=True,
-        username=SMTP_USERNAME,
-        password=SMTP_PASSWORD,
+        username=username,
+        password=password,
     )
+
 
 def send_email(subject: str, content: str, to_address: Optional[str] = None) -> dict:
     """
-    Safe, synchronous entrypoint for tasks. No-op if ENABLE_EMAIL is False.
+    Safe, synchronous entrypoint for tasks. No-op if email is disabled.
     """
-    to_addr = to_address or DEFAULT_TO
-    if not ENABLE_EMAIL:
+    settings = get_settings().email
+    to_addr = to_address or settings.to_address
+    if not settings.enabled:
         print(f"[email] Skipped (disabled). To: {to_addr}, Subject: {subject}")
         return {"sent": False, "disabled": True, "to": to_addr}
 
-    asyncio.run(_send_email_async(subject, content, to_addr))
+    missing = [
+        name
+        for name, value in (
+            ("EMAIL__USERNAME", settings.username),
+            ("EMAIL__PASSWORD", settings.password),
+            ("EMAIL__TO_ADDRESS", to_addr),
+        )
+        if not value
+    ]
+    if missing:
+        raise RuntimeError(
+            f"Email is enabled but missing settings: {', '.join(missing)}"
+        )
+
+    asyncio.run(
+        _send_email_async(
+            subject,
+            content,
+            to_addr,
+            host=settings.smtp_host,
+            port=settings.smtp_port,
+            username=settings.username,
+            password=settings.password.get_secret_value(),
+            from_address=settings.from_address or settings.username,
+        )
+    )
     return {"sent": True, "to": to_addr}
 
 def render_fraud_email(transaction, llm_explanation_text):

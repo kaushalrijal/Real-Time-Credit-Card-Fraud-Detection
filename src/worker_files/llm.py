@@ -3,12 +3,19 @@ import json
 import re
 from openai import OpenAI
 
-# Temporary hardcoded config (replace with settings/env later)
-_LLM_API_KEY = "***REMOVED***"
-_LLM_MODEL = "openai/gpt-oss-20b"
-_LLM_BASE_URL = "https://api.groq.com/openai/v1"  # optional; set to None if not needed
+from src.config.settings import get_settings
 
-_client = OpenAI(api_key=_LLM_API_KEY, base_url=_LLM_BASE_URL)
+
+def _get_client() -> OpenAI:
+    settings = get_settings().llm
+    if settings.api_key is None:
+        raise RuntimeError(
+            "LLM__API_KEY is not set. Add it to your .env file or environment."
+        )
+    return OpenAI(
+        api_key=settings.api_key.get_secret_value(),
+        base_url=settings.base_url,
+    )
 
 def _top_k_from_shap_dict(shap_values: Dict[str, float], k: int) -> List[Tuple[str, float]]:
     try:
@@ -101,9 +108,9 @@ def llm_explain(prediction: float,
     """
     prompt = _build_prompt(prediction, shap_values if isinstance(shap_values, dict) else {}, raw_values, top_k, model_desc)
 
-    response = _client.responses.create(
+    response = _get_client().responses.create(
         input=prompt,
-        model=_LLM_MODEL,
+        model=get_settings().llm.model,
     )
 
     # Extract text like before

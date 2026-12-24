@@ -59,6 +59,10 @@ target/
 
 # DotEnv configuration
 .env
+.env.local
+
+# Local secrets directory (pydantic-settings secrets_dir)
+secrets/
 
 # Database
 *.db
